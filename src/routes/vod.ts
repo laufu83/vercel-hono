@@ -60,6 +60,7 @@ app.get('/list', async (c) => {
       area: c.req.query('area') || undefined,
       lang: c.req.query('lang') || undefined,
       class: c.req.query('class') || undefined,
+      letter:c.req.query('letter') || undefined,
       sort: c.req.query('sort') || 'vod_time',
       order: (c.req.query('order') as 'ASC' | 'DESC') || 'DESC',
       withCount:c.req.query('count') !== '0'

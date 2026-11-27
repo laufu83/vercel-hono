@@ -42,6 +42,7 @@ export class VodService {
     area?: string
     lang?: string
     class?: string
+    letter?:string
     sort?: string
     order?: 'ASC' | 'DESC'
     withCount?: boolean
