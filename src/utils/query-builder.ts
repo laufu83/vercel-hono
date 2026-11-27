@@ -9,6 +9,7 @@ export interface QueryParams {
   lang?: string
   class?: string
   keyword?: string
+  letter?:string
   sort?: string
   order?: 'ASC' | 'DESC'
 }
@@ -35,7 +36,7 @@ export function buildFilters(params: QueryParams): FilterCondition {
   addCondition(`AND vod_year = $${paramIndex}`, params.year)
   addCondition(`AND vod_area = $${paramIndex}`, params.area)
   addCondition(`AND vod_lang = $${paramIndex}`, params.lang)
-
+  addCondition(`AND vod_letter = $${paramIndex}`, params.letter)
   if (params.class) {
     conditions.push(`AND vod_class ILIKE $${paramIndex}`)
     values.push(`%${params.class}%`)
@@ -44,7 +45,7 @@ export function buildFilters(params: QueryParams): FilterCondition {
 
   if (params.keyword) {
     conditions.push(
-      `AND (vod_name ILIKE $${paramIndex} OR vod_sub ILIKE $${paramIndex} OR vod_actor ILIKE $${paramIndex} OR vod_director ILIKE $${paramIndex})`
+      `AND (vod_name ILIKE $${paramIndex} OR vod_actor ILIKE $${paramIndex} OR vod_director ILIKE $${paramIndex})`
     )
     values.push(`%${params.keyword}%`)
     paramIndex++

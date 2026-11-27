@@ -7,12 +7,12 @@ import { handleOptionsCors } from "./utils/cors";
 import vod from './routes/vod'
 
 
-const app = new Hono().basePath('/api')
+const app = new Hono()
 // 全局OPTIONS跨域预检
 app.options('*', (c) => {
   return handleOptionsCors()
 })
-app.route('/vod', vod)
+app.route('/api/vod', vod)
 
 // 健康测试接口：增加数据库连通性检测
 app.get('/health', async (c) => {
@@ -29,6 +29,10 @@ app.get('/health', async (c) => {
 
 // 兜底 404
 app.notFound((c) => c.json({ code: 404, msg: '接口不存在' }, 404))
+
+
+
+
 
 // 仅本地开发启动端口监听
 if (process.env.NODE_ENV !== 'production') {

@@ -62,6 +62,7 @@ app.get('/list', async (c) => {
       class: c.req.query('class') || undefined,
       sort: c.req.query('sort') || 'vod_time',
       order: (c.req.query('order') as 'ASC' | 'DESC') || 'DESC',
+      withCount:c.req.query('count') !== '0'
     }
 
     const result = await withDb(async (client) => {
@@ -80,7 +81,7 @@ app.get('/list', async (c) => {
 // ==========================================
 app.get('/detail/:id', async (c) => {
   try {
-    const id = parseInt(c.req.param('id'))
+    const id = parseInt(c.req.param('id')||'0')
     if (!id || id <= 0) {
       return badRequest('无效的影片 ID')
     }
@@ -110,12 +111,13 @@ app.get('/search', async (c) => {
       return badRequest('请输入搜索关键词')
     }
 
+    const withCount = c.req.query('count') !== '0'   // ← 改这里
     const page = parsePositiveInt(c.req.query('page'), 1)
     const size = parsePositiveInt(c.req.query('size'), 10, 50)
     const year = c.req.query('year') || ""
     const result = await withDb(async (client) => {
       const service = new VodService(client)
-      return await service.search(keyword.trim(), year, page, size)
+      return await service.search(keyword.trim(), year, page, size,withCount)
     })
 
     return pageResponse(result.list, result.total, result.page, result.limit)

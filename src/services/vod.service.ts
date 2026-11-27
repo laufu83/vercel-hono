@@ -31,21 +31,22 @@ export interface VodListResult {
 }
 
 export class VodService {
-  constructor(private client: PoolClient) {}
+  constructor(private client: PoolClient) { }
 
   async getList(params: {
     page?: number
     size?: number
-    pid?: string|number
-    type?: string|number
+    pid?: string | number
+    type?: string | number
     year?: string
     area?: string
     lang?: string
     class?: string
     sort?: string
     order?: 'ASC' | 'DESC'
+    withCount?: boolean
   }): Promise<VodListResult> {
-    const { page = 1, size = 10, sort = 'vod_time', order = 'DESC' } = params
+    const { page = 1, size = 10, sort = 'vod_time', order = 'DESC', withCount = true } = params
     const { limit, offset } = getPagination(page, size)
     const filters = buildFilters(params)
 
@@ -65,17 +66,21 @@ export class VodService {
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
     `
     const dataResult = await this.client.query(dataQuery, [...queryParams, limit, offset])
+    // 总数查询（开关控制）
+    let total: number | null = 0
+    let pagecount: number | null = 0
 
-    // 总数查询
-    const countQuery = `
+    if (withCount) {
+      // 总数查询
+      const countQuery = `
       SELECT COUNT(*) as total
       FROM vod
       WHERE ${whereClause}
     `
-    const countResult = await this.client.query(countQuery, queryParams)
-    const total = parseInt(countResult.rows[0]?.total || '0')
-    const pagecount = Math.ceil(total / limit)
-
+      const countResult = await this.client.query(countQuery, queryParams)
+      total = parseInt(countResult.rows[0]?.total || '0')
+      pagecount = Math.ceil(total / limit)
+    }
     return {
       list: dataResult.rows,
       total,
@@ -97,7 +102,7 @@ export class VodService {
     return result.rows[0] || null
   }
 
-  async search(keyword: string, year: string, page: number = 1, size: number = 10): Promise<VodListResult> {
+  async search(keyword: string, year: string, page: number = 1, size: number = 10, withCount: boolean): Promise<VodListResult> {
     const { limit, offset } = getPagination(page, size)
     // 判断是否包含汉字
     const hasChinese = /[\u4e00-\u9fa5]/.test(keyword)
@@ -108,14 +113,17 @@ export class VodService {
       // 含汉字：原有多字段模糊搜索
       params.push(`%${keyword}%`)
       baseWhere = `(vod_name ILIKE $1 OR vod_actor ILIKE $1 OR vod_director ILIKE $1)`
+    } else if (keyword.length === 1) {
+      // 非汉字且长度 1：按首字母精确匹配
+      params.push(keyword.toUpperCase())
+      baseWhere = `vod_letter = $1`
     } else {
       // 无汉字：vod_name_letter 右匹配 kw%
       params.push(`${keyword}%`)
-      baseWhere = `(vod_name ILIKE $1 OR vod_name_letter ILIKE $1)`
+      baseWhere = `vod_name_letter ILIKE $1`
     }
 
     let whereSql = baseWhere
-
     // year不为空才追加条件
     if (year && year.trim() !== '') {
       params.push(year.trim())
@@ -133,15 +141,20 @@ export class VodService {
     `
     const dataResult = await this.client.query(dataQuery, [...params, limit, offset])
 
-    const countQuery = `
+    // 总数查询（开关控制）
+    let total: number | null = 0
+    let pagecount: number | null = 0
+
+    if (withCount) {
+      const countQuery = `
       SELECT COUNT(*) as total
       FROM vod
       WHERE ${whereSql}
     `
-    const countResult = await this.client.query(countQuery, params)
-    const total = parseInt(countResult.rows[0]?.total || '0')
-    const pagecount = Math.ceil(total / limit)
-
+      const countResult = await this.client.query(countQuery, params)
+      total = parseInt(countResult.rows[0]?.total || '0')
+      pagecount = Math.ceil(total / limit)
+    }
     return {
       list: dataResult.rows,
       total,
