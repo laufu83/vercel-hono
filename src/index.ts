@@ -3,8 +3,8 @@ import 'dotenv/config'
 
 import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
-import { handleOptionsCors } from "./utils/cors";
-import vod from './routes/vod'
+import { handleOptionsCors } from "./utils/cors.js";
+import vod from './routes/vod.js'
 
 
 const app = new Hono()
