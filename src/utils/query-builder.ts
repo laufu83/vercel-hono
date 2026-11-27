@@ -36,7 +36,7 @@ export function buildFilters(params: QueryParams): FilterCondition {
   addCondition(`AND vod_year = $${paramIndex}`, params.year)
   addCondition(`AND vod_area = $${paramIndex}`, params.area)
   addCondition(`AND vod_lang = $${paramIndex}`, params.lang)
-  addCondition(`AND vod_letter = $${paramIndex}`, params.letter)
+  addCondition(`AND vod_letter = $${paramIndex}`, params.letter?.toUpperCase())
   if (params.class) {
     conditions.push(`AND vod_class ILIKE $${paramIndex}`)
     values.push(`%${params.class}%`)

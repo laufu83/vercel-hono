@@ -1,9 +1,8 @@
 // src/routes/vod.ts
 import { Hono } from 'hono'
 import { successResponse, errorResponse, pageResponse, badRequest, serverError, notFound } from '../utils/res.js'
-import type { PoolClient as Client } from 'pg' 
 import { VodService } from '../services/vod.service.js'
-import { getDbClient, closeClient } from "../db/index.js";
+import { withDb } from "../db/index.js";
 // ========== 创建路由 ==========
 const app = new Hono()
 
@@ -19,20 +18,6 @@ const parsePositiveInt = (value: string | undefined, defaultValue: number, max?:
   return num
 }
 
-/**
- * 数据库操作包装器 - 自动管理连接
- */
-const withDb = async <T>(
-  callback: (client: Client) => Promise<T>
-): Promise<T> => {
-  let client: Client | null = null
-  try {
-    client = await getDbClient()
-    return await callback(client)
-  } finally {
-    closeClient(client)
-  }
-}
 
 /**
  * 错误处理
@@ -60,10 +45,10 @@ app.get('/list', async (c) => {
       area: c.req.query('area') || undefined,
       lang: c.req.query('lang') || undefined,
       class: c.req.query('class') || undefined,
-      letter:c.req.query('letter') || undefined,
+      letter: c.req.query('letter') || undefined,
       sort: c.req.query('sort') || 'vod_time',
       order: (c.req.query('order') as 'ASC' | 'DESC') || 'DESC',
-      withCount:c.req.query('count') !== '0'
+      withCount: c.req.query('count') !== '0'
     }
 
     const result = await withDb(async (client) => {
@@ -82,7 +67,7 @@ app.get('/list', async (c) => {
 // ==========================================
 app.get('/detail/:id', async (c) => {
   try {
-    const id = parseInt(c.req.param('id')||'0')
+    const id = parseInt(c.req.param('id') || '0')
     if (!id || id <= 0) {
       return badRequest('无效的影片 ID')
     }
@@ -118,7 +103,7 @@ app.get('/search', async (c) => {
     const year = c.req.query('year') || ""
     const result = await withDb(async (client) => {
       const service = new VodService(client)
-      return await service.search(keyword.trim(), year, page, size,withCount)
+      return await service.search(keyword.trim(), year, page, size, withCount)
     })
 
     return pageResponse(result.list, result.total, result.page, result.limit)
