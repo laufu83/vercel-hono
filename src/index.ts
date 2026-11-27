@@ -30,6 +30,10 @@ app.get('/health', async (c) => {
 // 兜底 404
 app.notFound((c) => c.json({ code: 404, msg: '接口不存在' }, 404))
 
+app.onError((err, c) => {
+  console.error('Hono Error:', err)
+  return c.json({ error: err.message }, 500)
+})
 
 // 仅本地开发启动端口监听（Vercel 上由平台接管）
 if (!process.env.VERCEL) {
