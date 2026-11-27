@@ -31,17 +31,13 @@ app.get('/health', async (c) => {
 app.notFound((c) => c.json({ code: 404, msg: '接口不存在' }, 404))
 
 
-
-
-
-// 仅本地开发启动端口监听
-if (process.env.NODE_ENV !== 'production') {
+// 仅本地开发启动端口监听（Vercel 上由平台接管）
+if (!process.env.VERCEL) {
   const PORT = Number(process.env.PORT) || 3000
-  serve({
-    fetch: app.fetch,
-    port: PORT
+  serve({ fetch: app.fetch, port: PORT }, (info) => {
+    console.log(`服务已启动，监听端口: ${info.port}`)
   })
-  console.log(`服务已启动，监听端口: ${PORT}`)
 }
-// CommonJS 导出适配Vercel
-module.exports = app;
+
+// Vercel 函数入口：必须 export default
+export default app
