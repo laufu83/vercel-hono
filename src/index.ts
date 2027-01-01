@@ -26,7 +26,16 @@ app.get('/health', async (c) => {
     database: dbStatus
   })
 })
-
+app.get('/', async (c) => {
+  let dbStatus = "ok"; 
+  return c.json({
+    code: 0,
+    msg: '服务运行正常',
+    timestamp: Date.now(),
+    env: process.env.NODE_ENV || 'development',
+    database: dbStatus
+  })
+})
 // 兜底 404
 app.notFound((c) => c.json({ code: 404, msg: '接口不存在' }, 404))
 
